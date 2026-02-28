@@ -1,0 +1,255 @@
+Build a production-ready AI-powered Political Social Media Intelligence & Content Engine.
+
+OBJECTIVE:
+Create a full-stack web application that:
+1. Scans uploaded daily photos.
+2. Extracts metadata (date, time, GPS).
+3. Analyzes visual content using AI vision.
+4. Connects to Meta Graph API to fetch latest posts from a specified public Facebook Page (e.g., BJP official page).
+5. Detects the "Theme of the Day".
+6. Generates highly optimized SNS posts aligned with:
+   - National narrative
+   - Regional context
+   - Personal brand positioning
+
+This is a strategic content intelligence dashboard — not just a caption generator.
+
+--------------------------------------------------
+CORE MODULES
+--------------------------------------------------
+
+MODULE 1: PHOTO INTELLIGENCE ENGINE
+
+- Upload single or multiple photos.
+- Extract EXIF metadata.
+- Detect:
+   - People count
+   - Public speech vs meeting vs grassroots
+   - Reading / documentation
+   - Event environment
+   - Visible text (OCR)
+- Allow manual input:
+   - Event title
+   - Location
+   - Audience type (Gen Z, Gen Y, Grassroots, Policy experts)
+   - Political sensitivity level (Safe / Moderate / Assertive)
+
+Use AI Vision to:
+- Generate contextual summary
+- Detect mood
+- Identify messaging opportunity
+
+--------------------------------------------------
+
+MODULE 2: PARTY TREND INTELLIGENCE (Meta Graph API)
+
+- Securely connect using environment variables:
+   - FACEBOOK_APP_ID
+   - FACEBOOK_APP_SECRET
+   - PAGE_ACCESS_TOKEN
+   - PAGE_ID
+
+Fetch:
+   - Last 20 posts
+   - Captions
+   - Hashtags
+   - Engagement metrics
+   - Media type
+   - Timestamp
+
+AI should:
+- Extract recurring keywords
+- Identify theme clusters
+- Detect tone (celebratory / policy / campaign / ideological / welfare)
+- Rank most used hashtags
+- Score top-performing messaging styles
+
+Generate:
+1. “National Theme of the Day”
+2. “Tone Trend Analysis”
+3. “Suggested Alignment Strategy”
+4. “Regional Adaptation Opportunity”
+
+Add toggle:
+- Strict Alignment Mode (close to party messaging)
+- Adaptive Alignment Mode (aligned but personalized)
+- Independent Mode (standalone positioning)
+
+--------------------------------------------------
+
+MODULE 3: NATIONAL → REGIONAL → PERSONAL FRAMEWORK
+
+Automatically structure generated posts as:
+
+Layer 1 – National Narrative:
+   - Connect to central theme
+
+Layer 2 – Regional Context:
+   - Add local/state relevance
+
+Layer 3 – Personal Leadership Identity:
+   - Action-oriented
+   - Grassroots credibility
+   - Future-forward positioning
+
+Ensure no duplication of official captions.
+Ensure originality.
+
+--------------------------------------------------
+
+MODULE 4: PLATFORM-SPECIFIC CONTENT GENERATOR
+
+Generate optimized content for:
+
+Instagram
+- Strong hook
+- Line breaks for readability
+- 15–20 mixed hashtags
+
+X (Twitter)
+- Concise
+- 3–5 strategic hashtags
+- Sharp framing
+
+Facebook
+- Narrative tone
+- Medium-length
+- Share-encouraging CTA
+
+LinkedIn
+- Professional positioning
+- Policy-forward framing
+- 5–8 professional hashtags
+
+YouTube Shorts
+- Title
+- Description
+- 10–15 searchable hashtags
+- Optional 30-second voiceover script
+
+Each output section must be clearly formatted:
+
+=== INSTAGRAM POST ===
+Caption:
+Hashtags:
+
+=== X POST ===
+Text:
+Hashtags:
+
+etc.
+
+--------------------------------------------------
+
+MODULE 5: SMART HASHTAG ENGINE
+
+Hashtag logic must mix:
+- High-volume
+- Niche political
+- Regional
+- Personal brand
+
+Prevent spam repetition.
+Avoid overuse.
+Score engagement potential (1–100).
+
+--------------------------------------------------
+
+MODULE 6: LEARNING SYSTEM
+
+Database: SQLite
+
+Store:
+- Image
+- Generated posts
+- Tone mode
+- Engagement (manual input: likes, comments, shares)
+
+Over time:
+- Learn which hashtags perform better
+- Suggest best posting time
+- Adjust tone suggestions
+
+--------------------------------------------------
+
+MODULE 7: POST MANAGEMENT
+
+- Save generated posts
+- Copy buttons
+- Export:
+   - .txt
+   - .csv
+
+Add basic scheduling placeholder (manual reminder, not auto-posting).
+
+--------------------------------------------------
+
+TECH STACK
+
+Frontend:
+- React
+- TailwindCSS
+- Dark mode dashboard
+- Drag-and-drop upload
+- Card-based UI
+
+Backend:
+- Node.js
+- Express
+- OpenAI API (Vision + Text)
+- Facebook Graph API
+- EXIF parser
+- OCR integration
+
+Security:
+- API keys only in .env
+- No frontend exposure
+
+--------------------------------------------------
+
+BONUS FEATURES
+
+- Content Intensity Slider (1–5)
+- Emoji moderation toggle
+- Generate 3 variations button
+- Engagement Potential Score
+- “Narrative Heat Index” based on trend strength
+
+--------------------------------------------------
+
+UI DESIGN STYLE
+
+- Clean strategist dashboard
+- Modern political intelligence aesthetic
+- Minimal clutter
+- Clear section dividers
+- Alignment mode toggle visible at top
+
+--------------------------------------------------
+
+PROJECT STRUCTURE
+
+- Clear folder separation
+- .env.example file
+- Setup instructions in README
+- Modular code
+- Ready for Replit deployment
+
+--------------------------------------------------
+
+IMPORTANT COMPLIANCE
+
+- Do NOT auto-post without approval.
+- Do NOT impersonate official pages.
+- Only use public data via Meta Graph API.
+- Always require manual review before publishing.
+
+--------------------------------------------------
+
+FINAL OUTPUT
+
+Deliver complete working code with:
+- Setup steps
+- Dependency list
+- Environment configuration guide
+- Deployment instructions
