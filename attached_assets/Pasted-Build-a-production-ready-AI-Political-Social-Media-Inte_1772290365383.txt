@@ -1,0 +1,243 @@
+Build a production-ready AI Political Social Media Intelligence & Content Engine
+that is fully deployable on Replit Autoscale Deployment.
+
+This must NOT be a prototype.
+It must be structured for real deployment and public access.
+
+========================================================
+CRITICAL DEPLOYMENT REQUIREMENTS (MANDATORY)
+========================================================
+
+1. The backend must:
+   - Use Node.js + Express
+   - Bind to:
+       const PORT = process.env.PORT || 3000;
+       app.listen(PORT, "0.0.0.0", () => {...});
+   - NEVER hardcode ports
+   - Include a working root route "/"
+
+2. If frontend is React:
+   - Build frontend using npm run build
+   - Serve build folder via Express
+   - Include catch-all route for SPA routing
+
+3. Must include:
+   - .env.example file
+   - README.md with full deployment instructions
+   - Clear separation of frontend and backend folders
+
+4. App must be compatible with Replit Autoscale Deployment.
+
+========================================================
+APPLICATION OBJECTIVE
+========================================================
+
+Create a full-stack AI dashboard that:
+
+1. Uploads daily photos.
+2. Extracts EXIF metadata (date, time, GPS).
+3. Uses AI Vision to analyze:
+   - Event type
+   - Mood
+   - Number of people
+   - Speech vs meeting vs grassroots
+   - Visible text (OCR)
+
+4. Connects to Meta Graph API to fetch latest posts
+   from a specified Facebook Page (e.g., BJP official page).
+
+5. Detects:
+   - Theme of the Day
+   - Trending keywords
+   - Tone style
+   - Hashtag frequency
+   - Engagement patterns
+
+6. Generates platform-specific posts aligned with:
+   - National narrative
+   - Regional context
+   - Personal leadership branding
+
+========================================================
+MODULE 1: PHOTO INTELLIGENCE
+========================================================
+
+Features:
+- Drag-and-drop upload
+- Batch upload support
+- EXIF metadata extraction
+- Manual override fields:
+   - Event name
+   - Location
+   - Audience
+   - Political sensitivity (Safe / Moderate / Assertive)
+
+Use AI to generate:
+- Context summary
+- Messaging angle
+- Leadership framing opportunity
+
+========================================================
+MODULE 2: PARTY TREND INTELLIGENCE
+========================================================
+
+Use Meta Graph API securely via environment variables:
+
+Required .env keys:
+- OPENAI_API_KEY
+- FACEBOOK_APP_ID
+- FACEBOOK_APP_SECRET
+- PAGE_ACCESS_TOKEN
+- PAGE_ID
+
+Fetch last 20 posts and analyze:
+- Recurring keywords
+- Engagement rates
+- Hashtag clusters
+- Tone classification
+
+Generate:
+1. National Theme of the Day
+2. Tone Trend Summary
+3. Alignment Recommendation
+
+Include toggle:
+- Strict Alignment Mode
+- Adaptive Alignment Mode
+- Independent Mode
+
+========================================================
+MODULE 3: NATIONAL → REGIONAL → PERSONAL ENGINE
+========================================================
+
+Structure every generated post into:
+
+Layer 1 – National context
+Layer 2 – Regional/local relevance
+Layer 3 – Personal leadership positioning
+
+Ensure originality.
+Never duplicate official captions.
+
+========================================================
+MODULE 4: PLATFORM CONTENT GENERATOR
+========================================================
+
+Generate optimized posts for:
+
+Instagram
+- Hook
+- Readable line breaks
+- 15–20 hashtags
+
+X
+- Sharp concise framing
+- 3–5 hashtags
+
+Facebook
+- Narrative tone
+- Share CTA
+
+LinkedIn
+- Professional tone
+- 5–8 hashtags
+
+YouTube Shorts
+- Title
+- Description
+- 10–15 hashtags
+- Optional 30-second voiceover script
+
+Format output clearly:
+
+=== INSTAGRAM POST ===
+Caption:
+Hashtags:
+
+=== X POST ===
+Text:
+Hashtags:
+
+========================================================
+MODULE 5: SMART HASHTAG ENGINE
+========================================================
+
+Mix:
+- High-volume
+- Niche political
+- Regional
+- Personal brand
+
+Prevent spam.
+Avoid repetition.
+Score engagement potential (1–100).
+
+========================================================
+MODULE 6: LEARNING SYSTEM
+========================================================
+
+Use SQLite database.
+
+Store:
+- Image reference
+- Generated content
+- Tone mode
+- Manual engagement input
+
+Over time:
+- Suggest better hashtags
+- Suggest better posting times
+- Adjust tone recommendations
+
+========================================================
+MODULE 7: DASHBOARD UI
+========================================================
+
+Frontend:
+- React
+- TailwindCSS
+- Dark mode strategist aesthetic
+- Card-based output sections
+- Copy buttons
+- Variation generator
+- Content intensity slider
+- Narrative Heat Index indicator
+
+========================================================
+PROJECT STRUCTURE
+========================================================
+
+Root
+  /server
+  /client
+  .env.example
+  README.md
+
+README must include:
+- Local run instructions
+- Replit deployment instructions
+- How to add deployment secrets
+- How to build frontend
+
+========================================================
+SECURITY
+========================================================
+
+- No API keys in frontend
+- Use environment variables only
+- Manual approval before publishing
+- No auto-posting
+- No impersonation
+
+========================================================
+DELIVERABLE
+========================================================
+
+Provide complete working codebase.
+Ensure it runs locally and deploys successfully on Replit Autoscale.
+
+Include:
+- All dependencies
+- Scripts in package.json
+- Clear comments
+- Production-ready configuration
