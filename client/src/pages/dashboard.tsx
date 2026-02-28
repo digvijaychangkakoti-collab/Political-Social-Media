@@ -1,7 +1,7 @@
 import { useLatestTrend, useSyncTrends } from "@/hooks/use-trends";
 import { useAssets } from "@/hooks/use-assets";
 import { useGenerations } from "@/hooks/use-generations";
-import { Activity, RefreshCw, AlertCircle, ArrowUpRight, TrendingUp, Target } from "lucide-react";
+import { Activity, RefreshCw, AlertCircle, ArrowUpRight, TrendingUp, Target, ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { format } from "date-fns";
