@@ -30,15 +30,53 @@ export async function registerRoutes(
     try {
       const input = api.assets.create.input.parse(req.body);
       
-      // Stubbing AI Vision analysis of the image URL here:
-      // Realistically we'd fetch the image or pass the URL to GPT-4 Vision.
-      let aiAnalysis = {
-        mood: "Energetic and Assertive",
-        context: "Large public gathering, focus on grassroots engagement",
-        peopleCount: "100+",
-        environment: "Outdoor rally",
-        messagingOpportunity: "Highlight strong community backing and momentum."
+      let aiAnalysis: Record<string, string> = {
+        mood: "Neutral",
+        context: "General event",
+        peopleCount: "Unknown",
+        environment: "Unknown",
+        eventType: "Unknown",
+        messagingOpportunity: "Contextual engagement opportunity.",
+        visibleText: "None detected",
+        leadershipFraming: "Standard community presence."
       };
+
+      try {
+        const visionPrompt = `
+          You are an AI Political Media Analyst. Analyze this image and respond in JSON:
+          {
+            "eventType": "Rally / Speech / Meeting / Grassroots / Other",
+            "mood": "Describe the overall mood and energy",
+            "peopleCount": "Estimate: Few / Dozens / Hundreds / Thousands",
+            "environment": "Indoor / Outdoor / Stage / Street / etc.",
+            "context": "Brief description of what is happening",
+            "visibleText": "Any text, banners, signs visible in the image, or 'None'",
+            "messagingOpportunity": "Key messaging angle for political communication",
+            "leadershipFraming": "How to position the leader in this context"
+          }
+          Be concise and politically neutral in analysis.
+        `;
+
+        const visionCompletion = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [{
+            role: "user",
+            content: [
+              { type: "text", text: visionPrompt },
+              { type: "image_url", image_url: { url: input.imageUrl, detail: "low" } }
+            ]
+          }],
+          response_format: { type: "json_object" },
+          max_tokens: 600
+        });
+
+        const visionContent = visionCompletion.choices[0].message.content;
+        if (visionContent) {
+          aiAnalysis = JSON.parse(visionContent);
+        }
+      } catch (visionErr) {
+        console.warn("AI Vision analysis failed, using defaults:", visionErr);
+      }
 
       const asset = await storage.createAsset({
         imageUrl: input.imageUrl,
@@ -48,7 +86,7 @@ export async function registerRoutes(
         politicalSensitivity: input.politicalSensitivity,
         aiAnalysis,
         metadata: {
-          exif: { date: new Date().toISOString() },
+          exif: { date: new Date().toISOString(), ingestedAt: new Date().toISOString() },
         }
       });
       
@@ -75,34 +113,59 @@ export async function registerRoutes(
 
       const trend = await storage.getLatestTrend();
       
+      const intensityLabels = ['', 'Measured & Diplomatic', 'Informative & Calm', 'Balanced & Confident', 'Bold & Assertive', 'Aggressive & Urgent'];
+      const alignmentNote = input.alignmentMode === 'Strict'
+        ? 'Strictly mirror the current national narrative. Do not deviate from the national theme.'
+        : input.alignmentMode === 'Adaptive'
+        ? 'Align with the national narrative but adapt language to regional and personal context.'
+        : 'Create independent, original messaging that complements but does not copy national talking points.';
+
       const prompt = `
-        You are a highly skilled Political Social Media Strategist.
-        Generate social media content for an image with the following context:
-        - Title: ${asset.title}
-        - Location: ${asset.location}
-        - Audience: ${asset.audienceType}
-        - AI Vision Analysis: ${JSON.stringify(asset.aiAnalysis)}
-        - Alignment Mode: ${input.alignmentMode}
-        - Content Intensity (1-5): ${input.intensity}
-        - Current National Theme: ${trend?.nationalTheme || 'Unity and Progress'}
-        - Tone Trend: ${trend?.toneTrend || 'Optimistic'}
+        You are a senior Political Social Media Strategist. Generate platform-specific content.
         
-        Generate optimized posts for Instagram, X (Twitter), Facebook, LinkedIn, and YouTube Shorts.
-        Respond STRICTLY in JSON format matching this structure:
+        CONTEXT:
+        - Event Title: ${asset.title || 'Political Event'}
+        - Location: ${asset.location || 'Unknown Location'}
+        - Target Audience: ${asset.audienceType || 'General Public'}
+        - Political Sensitivity: ${asset.politicalSensitivity || 'Moderate'}
+        - AI Vision Analysis: ${JSON.stringify(asset.aiAnalysis)}
+        - Alignment Mode: ${input.alignmentMode} — ${alignmentNote}
+        - Rhetorical Intensity: ${input.intensity}/5 — ${intensityLabels[input.intensity]}
+        - National Theme of the Day: ${trend?.nationalTheme || 'Unity and Progress'}
+        - Tone Trend: ${trend?.toneTrend || 'Optimistic'}
+        - Active Strategy: ${trend?.strategy || 'Broad engagement'}
+        - Regional Opportunity: ${trend?.regionalOpportunity || 'Connect to local impact'}
+
+        STRUCTURE REQUIREMENT — Every post must follow three layers:
+        Layer 1: National context (reference the national theme)
+        Layer 2: Regional/local relevance (tie to location/community)
+        Layer 3: Personal leadership positioning (position the leader as the connector)
+
+        PLATFORM REQUIREMENTS:
+        - Instagram: Hook line, readable paragraphs, 15-20 hashtags
+        - X (Twitter): Sharp, concise (under 250 chars), 3-5 hashtags
+        - Facebook: Narrative tone with share CTA, 5-8 hashtags
+        - LinkedIn: Professional tone, policy framing, 5-8 hashtags
+        - YouTube Shorts: Attention-grabbing title, SEO description, 10-15 hashtags, 30-second voiceover script
+
+        HASHTAG ENGINE: Mix high-volume, niche political, regional, and personal brand tags. Score total hashtag engagement potential 1-100.
+
+        Respond STRICTLY as raw JSON (no markdown):
         {
-          "instagram": { "caption": "...", "hashtags": ["#tag1", "#tag2"] },
-          "x": { "text": "...", "hashtags": ["#tag1", "#tag2"] },
-          "facebook": { "caption": "...", "hashtags": [] },
-          "linkedin": { "text": "...", "hashtags": [] },
-          "youtube": { "title": "...", "description": "...", "script": "..." },
-          "engagementScore": 85
+          "instagram": { "caption": "...", "hashtags": ["#tag1"] },
+          "x": { "text": "...", "hashtags": ["#tag1"] },
+          "facebook": { "caption": "...", "hashtags": ["#tag1"] },
+          "linkedin": { "text": "...", "hashtags": ["#tag1"] },
+          "youtube": { "title": "...", "description": "...", "hashtags": ["#tag1"], "script": "..." },
+          "hashtagScore": 75,
+          "engagementScore": 85,
+          "narrativeHeat": 72
         }
-        Do not include markdown code block formatting in the output, just raw JSON.
-        ${input.useEmoji ? 'Use emojis appropriately.' : 'Do NOT use emojis.'}
+        ${input.useEmoji ? 'Use emojis naturally and sparingly.' : 'Do NOT use any emojis.'}
       `;
 
       const completion = await openai.chat.completions.create({
-        model: "gpt-5.2",
+        model: "gpt-4o",
         messages: [{ role: "user", content: prompt }],
         response_format: { type: "json_object" }
       });
@@ -139,15 +202,18 @@ export async function registerRoutes(
   app.post(api.trends.sync.path, async (req, res) => {
     try {
       const prompt = `
-        You are an AI analyzing the latest public political discourse on social media.
-        Simulate a Meta Graph API trend analysis. 
-        Determine today's:
-        1. National Theme of the Day
-        2. Tone Trend
-        3. Suggested Alignment Strategy
-        4. Regional Adaptation Opportunity
+        You are a political intelligence AI that analyzes social media discourse patterns.
+        Based on current general political communication patterns, generate a realistic daily intelligence brief.
         
-        Respond STRICTLY in JSON format:
+        Provide concise, actionable intelligence in this format:
+        - nationalTheme: The dominant political narrative theme today (8-12 words max)
+        - toneTrend: The predominant communication tone (8-12 words max)  
+        - strategy: A specific content strategy recommendation (20-30 words max)
+        - regionalOpportunity: A specific regional angle to exploit (20-30 words max)
+        
+        Be specific, realistic, and professionally terse. Write as a briefing note, not an essay.
+        
+        Respond STRICTLY as raw JSON (no markdown, no caveats, no explanations):
         {
           "nationalTheme": "...",
           "toneTrend": "...",
@@ -157,7 +223,7 @@ export async function registerRoutes(
       `;
       
       const completion = await openai.chat.completions.create({
-        model: "gpt-5.2",
+        model: "gpt-4o",
         messages: [{ role: "user", content: prompt }],
         response_format: { type: "json_object" }
       });

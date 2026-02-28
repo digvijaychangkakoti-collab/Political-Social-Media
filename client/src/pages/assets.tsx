@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -66,6 +67,9 @@ export default function Assets() {
           <DialogContent className="sm:max-w-[500px] glass-panel border-border">
             <DialogHeader>
               <DialogTitle className="text-2xl font-display text-white">Ingest New Asset</DialogTitle>
+              <DialogDescription className="text-muted-foreground text-sm">
+                Provide an image URL and metadata. AI Vision will automatically analyze the content.
+              </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-6 mt-4">
               <div className="space-y-2">

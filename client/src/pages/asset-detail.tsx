@@ -2,13 +2,24 @@ import { useState } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useAsset } from "@/hooks/use-assets";
 import { useCreateGeneration } from "@/hooks/use-generations";
-import { ArrowLeft, Sparkles, Sliders, Hash, Activity } from "lucide-react";
+import { ArrowLeft, Sparkles, Sliders, Hash, Activity, Eye, Users, MapPin, MessageSquare, Shield, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+
+interface AiAnalysis {
+  eventType?: string;
+  mood?: string;
+  peopleCount?: string;
+  environment?: string;
+  context?: string;
+  visibleText?: string;
+  messagingOpportunity?: string;
+  leadershipFraming?: string;
+}
 
 export default function AssetDetail() {
   const [, params] = useRoute("/assets/:id");
@@ -18,29 +29,33 @@ export default function AssetDetail() {
   const { data: asset, isLoading } = useAsset(assetId);
   const { mutate: generateContent, isPending: isGenerating } = useCreateGeneration();
 
-  // Generator State
   const [alignmentMode, setAlignmentMode] = useState("Adaptive");
   const [intensity, setIntensity] = useState([3]);
   const [useEmoji, setUseEmoji] = useState(true);
 
-  if (isLoading) return <div className="p-8 max-w-7xl mx-auto flex justify-center"><div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div></div>;
+  if (isLoading) return (
+    <div className="p-8 max-w-7xl mx-auto flex justify-center">
+      <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full"></div>
+    </div>
+  );
   if (!asset) return <div className="p-8 max-w-7xl mx-auto text-white">Asset not found.</div>;
+
+  const aiAnalysis = (asset.aiAnalysis || {}) as AiAnalysis;
 
   const handleGenerate = () => {
     generateContent(
-      {
-        assetId: asset.id,
-        alignmentMode,
-        intensity: intensity[0],
-        useEmoji,
-      },
-      {
-        onSuccess: (data) => {
-          setLocation(`/generations/${data.id}`);
-        }
-      }
+      { assetId: asset.id, alignmentMode, intensity: intensity[0], useEmoji },
+      { onSuccess: (data) => setLocation(`/generations/${data.id}`) }
     );
   };
+
+  const analysisItems = [
+    { icon: <Eye className="w-4 h-4" />, label: "Event Type", value: aiAnalysis.eventType },
+    { icon: <Activity className="w-4 h-4" />, label: "Mood", value: aiAnalysis.mood },
+    { icon: <Users className="w-4 h-4" />, label: "People Count", value: aiAnalysis.peopleCount },
+    { icon: <MapPin className="w-4 h-4" />, label: "Environment", value: aiAnalysis.environment },
+    { icon: <FileText className="w-4 h-4" />, label: "Visible Text", value: aiAnalysis.visibleText },
+  ];
 
   return (
     <div className="p-8 max-w-7xl mx-auto space-y-8 animate-fade-in-up">
@@ -62,7 +77,6 @@ export default function AssetDetail() {
             </div>
             <div className="p-8">
               <h1 className="text-3xl font-display font-bold text-white mb-4">{asset.title || "Untitled Asset"}</h1>
-              
               <div className="grid grid-cols-2 gap-6 pt-4 border-t border-white/10 font-mono text-sm">
                 <div>
                   <p className="text-muted-foreground mb-1">Location</p>
@@ -74,7 +88,9 @@ export default function AssetDetail() {
                 </div>
                 <div>
                   <p className="text-muted-foreground mb-1">Political Sensitivity</p>
-                  <p className="text-white font-semibold">{asset.politicalSensitivity || "Moderate"}</p>
+                  <p className={`font-semibold ${asset.politicalSensitivity === 'Assertive' ? 'text-rose-400' : asset.politicalSensitivity === 'Moderate' ? 'text-blue-400' : 'text-emerald-400'}`}>
+                    {asset.politicalSensitivity || "Moderate"}
+                  </p>
                 </div>
                 <div>
                   <p className="text-muted-foreground mb-1">Ingestion Date</p>
@@ -83,6 +99,66 @@ export default function AssetDetail() {
               </div>
             </div>
           </div>
+
+          {/* AI Vision Analysis */}
+          {Object.values(aiAnalysis).some(Boolean) && (
+            <div className="glass-panel p-6 rounded-2xl space-y-4" data-testid="card-ai-analysis">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 bg-violet-500/20 rounded-lg text-violet-400">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <h2 className="text-lg font-display font-bold text-white">AI Vision Analysis</h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {analysisItems.map(item => item.value && (
+                  <div key={item.label} className="flex items-start gap-3 p-3 rounded-xl bg-black/20 border border-white/5">
+                    <span className="text-violet-400 mt-0.5 flex-shrink-0">{item.icon}</span>
+                    <div>
+                      <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider">{item.label}</p>
+                      <p className="text-white text-sm mt-0.5">{item.value}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {aiAnalysis.context && (
+                <div className="p-4 rounded-xl bg-primary/5 border border-primary/20">
+                  <div className="flex items-start gap-3">
+                    <MessageSquare className="w-4 h-4 text-primary mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider mb-1">Context Summary</p>
+                      <p className="text-white/90 text-sm leading-relaxed">{aiAnalysis.context}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {aiAnalysis.messagingOpportunity && (
+                <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20">
+                  <div className="flex items-start gap-3">
+                    <Shield className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider mb-1">Messaging Opportunity</p>
+                      <p className="text-white/90 text-sm leading-relaxed">{aiAnalysis.messagingOpportunity}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {aiAnalysis.leadershipFraming && (
+                <div className="p-4 rounded-xl bg-amber-500/5 border border-amber-500/20">
+                  <div className="flex items-start gap-3">
+                    <Activity className="w-4 h-4 text-amber-400 mt-0.5 flex-shrink-0" />
+                    <div>
+                      <p className="text-xs text-muted-foreground font-mono uppercase tracking-wider mb-1">Leadership Framing</p>
+                      <p className="text-white/90 text-sm leading-relaxed">{aiAnalysis.leadershipFraming}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Generator Controls */}
@@ -101,11 +177,23 @@ export default function AssetDetail() {
                 <Label className="text-base text-white/90 flex items-center gap-2">
                   <Activity className="w-4 h-4 text-primary" /> Strategy Alignment
                 </Label>
-                <RadioGroup value={alignmentMode} onValueChange={setAlignmentMode} className="space-y-3">
-                  {['Strict', 'Adaptive', 'Independent'].map(mode => (
-                    <div key={mode} className={`flex items-center space-x-3 border ${alignmentMode === mode ? 'border-primary bg-primary/10' : 'border-white/10 hover:bg-white/5'} p-4 rounded-xl cursor-pointer transition-colors`} onClick={() => setAlignmentMode(mode)}>
+                <RadioGroup value={alignmentMode} onValueChange={setAlignmentMode} className="space-y-3" data-testid="radio-alignment-mode">
+                  {[
+                    { mode: 'Strict', desc: 'Mirror national narrative' },
+                    { mode: 'Adaptive', desc: 'Adapt to regional context' },
+                    { mode: 'Independent', desc: 'Original messaging' },
+                  ].map(({ mode, desc }) => (
+                    <div 
+                      key={mode} 
+                      className={`flex items-center space-x-3 border ${alignmentMode === mode ? 'border-primary bg-primary/10' : 'border-white/10 hover:bg-white/5'} p-4 rounded-xl cursor-pointer transition-colors`} 
+                      onClick={() => setAlignmentMode(mode)}
+                      data-testid={`option-alignment-${mode.toLowerCase()}`}
+                    >
                       <RadioGroupItem value={mode} id={mode} className="border-white/50 text-primary" />
-                      <Label htmlFor={mode} className="cursor-pointer font-medium text-white flex-1">{mode} Mode</Label>
+                      <div className="flex-1">
+                        <Label htmlFor={mode} className="cursor-pointer font-medium text-white">{mode} Mode</Label>
+                        <p className="text-xs text-muted-foreground font-mono mt-0.5">{desc}</p>
+                      </div>
                     </div>
                   ))}
                 </RadioGroup>
@@ -117,7 +205,7 @@ export default function AssetDetail() {
                   <Label className="text-base text-white/90 flex items-center gap-2">
                     <Sliders className="w-4 h-4 text-primary" /> Rhetorical Intensity
                   </Label>
-                  <span className="font-mono text-primary font-bold">{intensity[0]}/5</span>
+                  <span className="font-mono text-primary font-bold" data-testid="text-intensity-value">{intensity[0]}/5</span>
                 </div>
                 <Slider 
                   value={intensity} 
@@ -125,6 +213,7 @@ export default function AssetDetail() {
                   max={5} 
                   min={1} 
                   step={1}
+                  data-testid="slider-intensity"
                   className="py-4 [&_[role=slider]]:border-primary [&_[role=slider]]:bg-white [&_.bg-primary]:bg-primary"
                 />
                 <div className="flex justify-between text-xs font-mono text-muted-foreground">
@@ -144,6 +233,7 @@ export default function AssetDetail() {
                 <Switch 
                   checked={useEmoji} 
                   onCheckedChange={setUseEmoji}
+                  data-testid="switch-use-emoji"
                   className="data-[state=checked]:bg-primary" 
                 />
               </div>
@@ -151,6 +241,7 @@ export default function AssetDetail() {
               <Button 
                 onClick={handleGenerate}
                 disabled={isGenerating}
+                data-testid="button-generate-campaign"
                 className="w-full py-6 text-lg bg-gradient-to-r from-primary to-indigo-600 hover:from-primary/90 hover:to-indigo-600/90 text-white font-bold rounded-xl shadow-[0_0_40px_-10px_rgba(59,130,246,0.5)] transition-all hover:scale-[1.02]"
               >
                 {isGenerating ? (
